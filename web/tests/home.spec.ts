@@ -20,6 +20,16 @@ const allowSoftware3d = (page: Page) =>
     } as typeof real;
   });
 
+const WEAK_COMPUTER_FRAME_MS = 650;
+/** From now on the page draws like a weak computer: about three frames in two seconds. */
+async function drawSlowly(page: Page) {
+  await page.evaluate((wait) => {
+    const soon = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (frame) =>
+      window.setTimeout(() => soon(frame), wait);
+  }, WEAK_COMPUTER_FRAME_MS);
+}
+
 /** Whether the scene still changes when nobody touches it. */
 async function movesByItself(page: Page, canvas: string) {
   const look = () =>
@@ -212,7 +222,7 @@ test("the scene is built once, and its movement can be stopped", async ({
   browserName,
 }) => {
   test.skip(browserName !== "chromium", "The others have no 3D graphics here.");
-  test.slow();
+  test.setTimeout(150_000);
   await allowSoftware3d(page);
   await page.setViewportSize({ width: 640, height: 400 });
   await page.goto("/");
@@ -222,10 +232,11 @@ test("the scene is built once, and its movement can be stopped", async ({
   await page.evaluate(() => (location.hash = "#home"));
   await page.waitForTimeout(500);
   await expect(page.locator(".story canvas[data-first]")).toHaveCount(1);
+  await drawSlowly(page);
   await page.getByRole("button", { name: "Stop the movement" }).click();
   // It settles first: the click also moved the pointer, which the scene follows.
   await expect
-    .poll(() => movesByItself(page, ".story canvas"), { timeout: 60_000 })
+    .poll(() => movesByItself(page, ".story canvas"), { timeout: 30_000 })
     .toBe(false);
   await page.getByRole("button", { name: "Start the movement" }).click();
   await expect

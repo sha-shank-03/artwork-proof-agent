@@ -4,7 +4,10 @@ import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
 
 const SLOW_FRAME = 1 / 38;
 const FRAMES_TO_JUDGE = 50;
+/** The scene's own clock never jumps further than this in one frame. */
 const LONGEST_STEP = 0.05;
+/** What glides to a goal goes by real time, so a slow computer gets there just as soon. */
+const LONGEST_GLIDE = 1;
 const POINTER_SPEED = 4;
 
 export const clamp = (n, low = 0, high = 1) => Math.min(high, Math.max(low, n));
@@ -69,7 +72,7 @@ function sleepingLoop(canvas, frame) {
     onScreen = true;
   const tick = (now) => {
     request = requestAnimationFrame(tick);
-    const dt = Math.min((now - last) / 1000, LONGEST_STEP);
+    const dt = Math.min((now - last) / 1000, LONGEST_GLIDE);
     last = now;
     frame(dt);
   };
@@ -174,7 +177,7 @@ export function createStage(
       fitter.start(size);
       endLoop = sleepingLoop(canvas, (dt) => {
         fitter.note(dt);
-        if (!still && !held) time += dt;
+        if (!still && !held) time += Math.min(dt, LONGEST_STEP);
         pointer.step(dt);
         const moved = frame({ dt, time, pointer: pointer.now });
         const resized = fitter.hasChanged();
