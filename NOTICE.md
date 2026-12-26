@@ -6,6 +6,6 @@ Dependencies retain their own licences, including Anthropic Python SDK (MIT), Fa
 
 The six demonstration designs are original programmatically generated fixtures. They contain no logos, third-party artwork or personal information. The proof specifications are illustrative only, not Sticker Mule's production rules. This independent portfolio demonstration is unaffiliated with Sticker Mule.
 
-The console's typeface is [Inter](https://github.com/rsms/inter) (SIL Open Font License 1.1), copied unmodified from `@fontsource-variable/inter` 6.0.0. Its licence is deployed with it as [OFL.txt](web/public/fonts/OFL.txt).
+The console's typeface is [Instrument Sans](https://github.com/Instrument/instrument-sans) (SIL Open Font License 1.1). Its licence is deployed with it as [OFL.txt](web/public/fonts/OFL.txt).
 
 See the [publication review and complete metadata inventory](docs/LICENSE_REVIEW.md) and [browser runtime licence texts](web/public/third-party-notices.txt).

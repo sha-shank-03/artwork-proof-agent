@@ -29,7 +29,8 @@ import { useSlider, useStrip } from "./motion";
 import { projectRun } from "./replay";
 import { slug, useRoute } from "./route";
 import { Playback, RunOverview } from "./run-parts";
-import { DecisionBadge, decisionOf } from "./status";
+import { decisionOf } from "./decision";
+import { DecisionBadge } from "./status";
 import { SystemMap } from "./system-map";
 import { TracePanel } from "./trace-panel";
 const liveAvailable =
@@ -162,7 +163,7 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
   return (
-    <div className="shell">
+    <div className={`shell on-${view}`}>
       <Header app="artwork" view={view} />
       <main id="content" tabIndex={-1}>
         {view === "home" && <Home replays={replays} problem={error} />}
@@ -459,6 +460,7 @@ export default function App() {
                           <DecisionBadge
                             key={current.id}
                             decision={decisionOf(current.events)}
+                            recorded={mode === "replay"}
                           />
                         </div>
                         {current.previews.length > 1 && (
@@ -599,7 +601,7 @@ export default function App() {
                               ) : (
                                 <p className="quiet">
                                   {current.receipt
-                                    ? "Human approval recorded. Nothing sent to a printer."
+                                    ? "Approval recorded. Nothing sent to a printer."
                                     : mode === "replay"
                                       ? "Recorded review state; no action can execute here."
                                       : "Review resolved."}

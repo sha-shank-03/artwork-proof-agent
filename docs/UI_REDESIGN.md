@@ -1,5 +1,7 @@
 # Agent console redesign — implementation plan
 
+Historical plan. The front page and the look of the console have been redesigned since, so parts of it (the system map as the first view, light and dark themes) no longer describe what is here.
+
 Build a compact Run / System map / Reviewer brief console using the existing React/Vite and FastAPI contracts. Preserve the reviewed GPT-5.6 Luna tool loop, prompts, exact-report approval, ownership and cost ceilings.
 
 1. Add allowlisted per-call model events with real duration and usage; reject private metadata and never backfill invented timing into old recordings.

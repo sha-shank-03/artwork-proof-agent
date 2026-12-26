@@ -1,16 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  Activity,
-  ArrowUpRight,
-  BookOpen,
-  House,
-  Moon,
-  Network,
-  Sun,
-} from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Activity, BookOpen, House, Network } from "lucide-react";
 import { SITES, type AppKind, type ConsoleView } from "./console-types";
-import { useSlider } from "./motion";
-import { currentTheme, saveTheme } from "./theme";
 
 const VIEWS = [
   ["home", "Overview", House],
@@ -22,12 +12,11 @@ const VIEWS = [
 export function Logo({ app }: { app: AppKind }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#2f27ce" />
       {app === "artwork" ? (
         <path
           d="M8 12V8h4M20 8h4v4M24 20v4h-4M12 24H8v-4M11.5 16.4l3 3 6-6.4"
           fill="none"
-          stroke="#fff"
+          stroke="currentColor"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -36,7 +25,7 @@ export function Logo({ app }: { app: AppKind }) {
         <path
           d="M8 9h16v11h-8l-5 4v-4H8zM12 14.4l2.6 2.6 5-5.2"
           fill="none"
-          stroke="#fff"
+          stroke="currentColor"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -47,53 +36,32 @@ export function Logo({ app }: { app: AppKind }) {
 }
 
 export function Header({ app, view }: { app: AppKind; view: ConsoleView }) {
-  const [theme, setTheme] = useState(currentTheme);
-  const nav = useSlider<HTMLElement>(view);
-  const site = SITES[app];
   const sibling = SITES[app === "artwork" ? "commerce" : "artwork"];
-  const change = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    saveTheme(next);
-  };
   return (
     <>
       <a className="skip" href="#content" onClick={skipToContent}>
         Skip to the content
       </a>
-      <header className="topbar">
+      <header className={`topbar over-${view}`}>
         <a className="brand" href="#home">
           <Logo app={app} />
-          {site.name}
+          {SITES[app].name}
         </a>
-        <nav className="slider views" aria-label="Pages" ref={nav}>
+        <nav className="views" aria-label="Pages">
           {VIEWS.map(([id, label, Icon]) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={view === id ? "page" : undefined}
             >
-              <Icon size={17} aria-hidden="true" />
+              <Icon size={18} aria-hidden="true" />
               {label}
             </a>
           ))}
         </nav>
-        <div className="utilities">
-          <a href={sibling.url} className="sibling">
-            {sibling.name}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-          <button
-            aria-label={
-              theme === "dark"
-                ? "Switch to light theme"
-                : "Switch to dark theme"
-            }
-            onClick={change}
-          >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-        </div>
+        <a href={sibling.url} className="sibling">
+          {sibling.name}
+        </a>
       </header>
     </>
   );

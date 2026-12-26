@@ -1,10 +1,35 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const TITLE = "Catch the print problem before it prints";
 const CASE = /low resolution/i;
 const ADDRESS = "low-resolution";
 
-test("the front page shows the recorded measurement of each sample, offline", async ({
+/** Test machines draw 3D in software, which the page would normally refuse. */
+const allowSoftware3d = (page: Page) =>
+  page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      options?: object,
+    ) {
+      return real.call(this, kind, {
+        ...options,
+        failIfMajorPerformanceCaveat: false,
+      });
+    } as typeof real;
+  });
+
+/** Whether the scene still changes when nobody touches it. */
+async function movesByItself(page: Page, canvas: string) {
+  const look = () =>
+    page.locator(canvas).screenshot({ animations: "disabled" });
+  const before = await look();
+  await page.waitForTimeout(700);
+  return !before.equals(await look());
+}
+
+test("the front page tells one recorded inspection, offline", async ({
   page,
 }) => {
   const calls: string[] = [];
@@ -14,18 +39,79 @@ test("the front page shows the recorded measurement of each sample, offline", as
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
-  const reading = page.locator(".reading strong .sr-only");
-  await expect(reading).toHaveText("50 DPI");
-  await page.getByRole("button", { name: "Wide layout" }).first().click();
-  await expect(reading).toHaveText("150 DPI");
-  await page.getByRole("button", { name: "Clean mark" }).first().click();
-  await expect(reading).toHaveText("300 DPI");
+  const story = page.locator(".story");
+  await expect(story).toContainText("150 dots wide");
+  await expect(story.locator(".figure")).toContainText("50");
+  await expect(story.locator(".found li")).toHaveCount(6);
+  await expect(story).toContainText("4 model calls and 14.1 seconds");
+  await expect(story).toContainText("a test script gave the answer");
+  await expect(page.locator(".inspections li")).toHaveCount(6);
+  await expect(
+    page.getByRole("link", { name: "Two page proof" }),
+  ).toContainText("Needs a prepress specialist");
   expect(calls).toEqual([]);
+});
+
+test("without 3D graphics the whole story is told in pictures", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/");
+  const beats = page.locator(".story.flat .beat");
+  await expect(beats).toHaveCount(5);
+  for (const beat of await beats.all()) {
+    await beat.scrollIntoViewIfNeeded();
+    await expect(beat.getByRole("heading")).toBeVisible();
+    await expect(beat.locator(".word > i").first()).toHaveCSS(
+      "transform",
+      "none",
+    );
+    await expect
+      .poll(() =>
+        beat
+          .locator("img")
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  }
+  await expect(page.locator(".story canvas")).toHaveCount(0);
+});
+
+test("scrolling moves the 3D story on, and leaving the page ends it", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "The others have no 3D graphics here.");
+  test.slow();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await allowSoftware3d(page);
+  await page.setViewportSize({ width: 640, height: 400 });
+  await page.goto("/");
+  await expect(page.locator(".story.scene canvas")).toHaveCount(1, {
+    timeout: 30_000,
+  });
+  await expect(page.locator(".beat.start")).toHaveClass(/ on/);
+  await page.evaluate(() => {
+    const story = document.querySelector<HTMLElement>(".story")!;
+    scrollTo(0, story.offsetHeight - innerHeight);
+  });
+  await expect(page.locator(".beat.decide")).toHaveClass(/ on/);
+  await expect(page.locator(".beat.start")).not.toHaveClass(/ on/);
+  await page.getByRole("link", { name: "Watch a real run" }).focus();
+  await expect(page.locator(".beat.start")).toHaveClass(/ on/);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#run\/low-resolution$/);
+  await expect(page.locator("canvas")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test("a case on the front page opens its own recording", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: CASE }).click();
+  await page.locator(".inspections").getByRole("link", { name: CASE }).click();
   await expect(page).toHaveURL(new RegExp(`#run/${ADDRESS}$`));
   await expect(
     page.locator(".scenarios").getByRole("button", { name: CASE }),
@@ -43,17 +129,6 @@ test("a shared address opens that recording, and an unknown one the front page",
   ).toHaveAttribute("aria-pressed", "true");
   await page.goto("/#nothing-here");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE);
-});
-
-test("the look follows the device until the visitor chooses", async ({
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
 for (const width of [320, 390, 768, 1440])
@@ -85,7 +160,7 @@ test("the tab highlight stays on its tab when the page changes size", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Run view" }).click();
+  await page.getByRole("link", { name: "Run view", exact: true }).click();
   const tabs = page.getByRole("tablist", { name: "Execution mode" });
   await tabs.getByRole("tab").nth(1).click();
   const drift = () =>
@@ -119,4 +194,52 @@ test("the front page says so when the recordings cannot be loaded", async ({
   await page.route("**/replays/index.json", (route) => route.abort());
   await page.goto("/");
   await expect(page.getByRole("alert")).toContainText("could not be loaded");
+});
+
+test("a recorded approval is credited to the test script that made it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`/#run/${ADDRESS}`);
+  await page.getByRole("button", { name: "Show final result" }).click();
+  await expect(page.locator(".decision-badge")).toContainText(
+    "By a test script",
+  );
+});
+
+test("the scene is built once, and its movement can be stopped", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "The others have no 3D graphics here.");
+  test.slow();
+  await allowSoftware3d(page);
+  await page.setViewportSize({ width: 640, height: 400 });
+  await page.goto("/");
+  const canvas = page.locator(".story.scene canvas");
+  await expect(canvas).toHaveCount(1, { timeout: 30_000 });
+  await canvas.evaluate((node) => node.setAttribute("data-first", ""));
+  await page.evaluate(() => (location.hash = "#home"));
+  await page.waitForTimeout(500);
+  await expect(page.locator(".story canvas[data-first]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Stop the movement" }).click();
+  // It settles first: the click also moved the pointer, which the scene follows.
+  await expect
+    .poll(() => movesByItself(page, ".story canvas"), { timeout: 60_000 })
+    .toBe(false);
+  await page.getByRole("button", { name: "Start the movement" }).click();
+  await expect
+    .poll(() => movesByItself(page, ".story canvas"), { timeout: 60_000 })
+    .toBe(true);
+});
+
+test("the recorded approval event says who gave the answer", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`/#run/${ADDRESS}`);
+  await page.getByRole("button", { name: "Show final result" }).click();
+  const event = page.locator(".timeline li", { hasText: "Proof approved" });
+  await event.locator("summary").click();
+  await expect(event).toContainText("a test script gave this answer");
 });

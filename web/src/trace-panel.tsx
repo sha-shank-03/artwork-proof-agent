@@ -49,6 +49,9 @@ export function TracePanel({
               </summary>
               <div className="event-detail">
                 <p>{e.detail}</p>
+                {e.kind === "approval" && provenance && (
+                  <p>In this recording, a test script gave this answer.</p>
+                )}
                 <time dateTime={e.at}>
                   {new Date(e.at).toLocaleTimeString()}
                 </time>

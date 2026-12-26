@@ -4,11 +4,11 @@ An independent portfolio demonstration by Shashank, unaffiliated with Sticker Mu
 
 [Explore the genuine recorded demo](https://artwork-proof-agent.vercel.app) · [Reviewer brief](https://artwork-proof-agent.vercel.app/#brief) · [Architecture](docs/ARCHITECTURE.md) · [Release status](docs/RELEASE_STATUS.md)
 
-The isolated Railway backend uses Claude Haiku 4.5. **30/30 genuine Claude workflow cases and 27 applicable hosted browser checks passed**. Six recordings and proof PDFs are available without an invitation, backend or API key. See [Claude migration](docs/CLAUDE_MIGRATION.md), [hosted operations](docs/HOSTING.md) and the companion [Commerce Support Agent](https://github.com/sha-shank-03/commerce-support-agent).
+The isolated Railway backend uses Claude Haiku 4.5. **30/30 genuine Claude workflow cases and 27 applicable hosted browser checks passed**. The browser checks were on the earlier design; the current one has been checked locally in Chromium. Six recordings and proof PDFs are available without an invitation, backend or API key. See [Claude migration](docs/CLAUDE_MIGRATION.md), [hosted operations](docs/HOSTING.md) and the companion [Commerce Support Agent](https://github.com/sha-shank-03/commerce-support-agent).
 
 ## Interface
 
-![Artwork front page: a sample proof under a magnifier, with its measured resolution of 50 DPI against a target of 300](docs/screenshots/overview.png)
+![Artwork front page: the recorded sample as a print on a sunlit desk, under a brass magnifier that shows its square dots, with a wooden approval stamp beside it](docs/screenshots/overview.png)
 
 ![Artwork system map showing FastAPI authorization, Claude Haiku 4.5, PostgreSQL, measured inspection tools and isolated decoding](docs/screenshots/system-map.png)
 
@@ -32,7 +32,7 @@ The workflow score is **not visual-accuracy certification**. Claude missed clipp
 - Tool-driven Claude inspection, clarification checkpoints, measured/model-suggested/human-review findings, exact-version approval.
 - JSON report and downloadable PDF proof, invite/session isolation, budget reservations, original synthetic samples and responsive React interface.
 - System map, integration inspector, state-aware next actions, synchronized playback and actual model-call timing/tokens/cost.
-- Reviewer brief, dark/light themes and downloadable verification history; no backend calls while browsing replays.
+- Reviewer brief and downloadable verification history; no backend calls while browsing replays.
 
 ## Local setup
 

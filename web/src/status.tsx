@@ -1,6 +1,6 @@
 /* What state something is in, and who decided it. A colour always comes with a mark that says the same. */
 import type { ReactNode } from "react";
-import { ShieldCheck, ShieldX } from "lucide-react";
+import { dayOf, type Decision } from "./decision";
 
 export type MarkKind = "stop" | "check" | "done" | "empty";
 const MARKS: Record<MarkKind, string> = {
@@ -39,36 +39,24 @@ export function Pill({
   return <span className={`pill ${tone}`.trim()}>{children}</span>;
 }
 
-type Decision = { word: "Approved" | "Rejected"; at: string };
-/** Read from the recorded approval event, never inferred from a finished run. */
-export function decisionOf(
-  events: { kind: string; title: string; detail: string; at: string }[],
-): Decision | null {
-  const event = events.filter((e) => e.kind === "approval").at(-1);
-  if (!event) return null;
-  const words = `${event.title} ${event.detail}`.toLowerCase();
-  if (words.includes("reject")) return { word: "Rejected", at: event.at };
-  return words.includes("approve") ? { word: "Approved", at: event.at } : null;
-}
-
-export function DecisionBadge({ decision }: { decision: Decision | null }) {
+/** `recorded`: the recordings were approved by the test script that made them, not by a person. */
+export function DecisionBadge({
+  decision,
+  recorded,
+}: {
+  decision: Decision | null;
+  recorded: boolean;
+}) {
   if (!decision) return null;
-  const rejected = decision.word === "Rejected";
-  const Icon = rejected ? ShieldX : ShieldCheck;
+  const by = recorded ? "By a test script" : "By the reviewer";
   return (
-    <div className={`decision-badge${rejected ? " no" : ""}`}>
-      <Icon size={26} />
-      <div>
-        <strong>{decision.word}</strong>
-        <span>
-          By the reviewer,{" "}
-          {new Date(decision.at).toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          })}
-        </span>
-      </div>
+    <div
+      className={`decision-badge${decision.word === "Rejected" ? " no" : ""}`}
+    >
+      <strong>{decision.word}</strong>
+      <span>
+        {by}, {dayOf(decision.at)}
+      </span>
     </div>
   );
 }

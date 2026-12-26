@@ -82,34 +82,3 @@ export function RollingNumber({ text }: { text: string }) {
     </>
   );
 }
-
-/** Counts up through a recording. With reduced motion it starts at the end, and plays only if asked. */
-export function usePlayback(total: number, everyMs: number) {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [asked, setAsked] = useState(false);
-  useEffect(() => {
-    if (!total) return;
-    if (isCalm() && !asked) {
-      setStep(total);
-      setPlaying(false);
-      return;
-    }
-    if (!playing) return;
-    const timer = setInterval(
-      () => setStep((now) => Math.min(now + 1, total)),
-      everyMs,
-    );
-    return () => clearInterval(timer);
-  }, [total, playing, asked, everyMs]);
-  const ended = total > 0 && step >= total;
-  useEffect(() => {
-    if (ended) setPlaying(false);
-  }, [ended]);
-  const toggle = () => {
-    setAsked(true);
-    if (ended) setStep(0);
-    setPlaying(!playing || ended);
-  };
-  return { step, playing, ended, toggle };
-}
