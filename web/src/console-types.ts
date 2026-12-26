@@ -1,5 +1,5 @@
 export type AppKind = "commerce" | "artwork";
-export type ConsoleView = "run" | "system" | "brief";
+export type ConsoleView = "home" | "run" | "system" | "brief";
 export type Call = {
   id: string;
   phase: "started" | "completed";
@@ -128,3 +128,20 @@ export function nextAction(
   ];
   return { title: prefix + ": " + title.toLowerCase(), text };
 }
+
+/** The names and addresses of the two public demos. */
+export const SITES: Record<
+  AppKind,
+  { name: string; url: string; source: string }
+> = {
+  artwork: {
+    name: "Artwork proof agent",
+    url: "https://artwork-proof-agent.vercel.app/",
+    source: "https://github.com/sha-shank-03/artwork-proof-agent",
+  },
+  commerce: {
+    name: "Commerce support agent",
+    url: "https://commerce-support-agent.vercel.app/",
+    source: "https://github.com/sha-shank-03/commerce-support-agent",
+  },
+};

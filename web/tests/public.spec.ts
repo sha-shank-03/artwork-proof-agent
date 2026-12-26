@@ -5,7 +5,7 @@ test('public catalogue never calls a backend and is honest about unavailable rec
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/**',route=>{calls.push(route.request().url());return route.abort();});
  await page.goto('/#run');
- await expect(page.getByRole('heading',{level:1})).toContainText('Artwork preflight & proof');
+ await expect(page.getByRole('heading',{level:1})).toContainText('Artwork proof agent');
  const index=await (await page.request.get('/replays/index.json')).json();
  if(index.runs.length===0)await expect(page.getByText('There are no fabricated model results here.',{exact:false})).toBeVisible();
  else await expect(page.getByRole('slider',{name:'Recorded timeline position'})).toBeVisible();

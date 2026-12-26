@@ -8,9 +8,11 @@ The isolated Railway backend uses Claude Haiku 4.5. **30/30 genuine Claude workf
 
 ## Interface
 
+![Artwork front page: a sample proof under a magnifier, with its measured resolution of 50 DPI against a target of 300](docs/screenshots/overview.png)
+
 ![Artwork system map showing FastAPI authorization, Claude Haiku 4.5, PostgreSQL, measured inspection tools and isolated decoding](docs/screenshots/system-map.png)
 
-The actual deployed console, not a mockup. Select a component to inspect its inputs, outputs and enforced boundary.
+The actual console, not a mockup. In the system map, select a component to inspect its inputs, outputs and enforced boundary.
 
 <details>
 <summary>Recorded artwork inspection workspace</summary>

@@ -1,9 +1,0 @@
-/* The ink of this console: print magenta. Everything else is shared with the other agent's console. */
-:root {
-  --desk: #2a0619; --act: #ffa6cf; --act-2: #ffc4df; --act-ink: #2a0619; --pick: #a32367;
-  --paper: #361328; --paper-2: #481e37; --ink: #fdeef5; --soft: #d6b4c5; --rule: #5c2c47; --edge: #a37389;
-}
-:root[data-theme="light"] {
-  --desk: #8c0f52; --act: #8c0f52; --act-2: #6a0a3d; --act-ink: #fff; --pick: #8c0f52;
-  --paper: #fff; --paper-2: #f9f1f5; --ink: #2b1221; --soft: #6b5060; --rule: #ebdce4; --edge: #a08595;
-}

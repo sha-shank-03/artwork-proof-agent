@@ -7,13 +7,13 @@ test("shared hash links change views in an already-open console", async ({
     window.location.hash = "#run";
   });
   await expect(
-    page.getByRole("button", { name: "Run view", exact: true }),
+    page.getByRole("link", { name: "Run view", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await page.evaluate(() => {
     window.location.hash = "#brief";
   });
   await expect(
-    page.getByRole("button", { name: "Reviewer brief", exact: true }),
+    page.getByRole("link", { name: "Reviewer brief", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 });
 test(
@@ -27,21 +27,21 @@ test(
       return route.abort();
     });
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/");
+    await page.goto("/#system");
     await expect(
-      page.getByRole("button", { name: "System map", exact: true }),
+      page.getByRole("link", { name: "System map", exact: true }),
     ).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: /LLM call/ })).toBeVisible();
     await page.getByRole("button", { name: /Persistence PostgreSQL/ }).click();
     await expect(page.locator(".node-inspector h3")).toHaveText("PostgreSQL");
     await expect(page.locator(".map-edges > path")).toHaveCount(6);
     await expect(page.locator(".map-edges > path.active")).toHaveCount(1);
-    await page.getByRole("button", { name: "Switch to light theme" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page
-      .getByRole("button", { name: "Reviewer brief", exact: true })
+      .getByRole("link", { name: "Reviewer brief", exact: true })
       .click();
     await expect(
       page.getByText("defined live evaluation cases passed", { exact: true }),
@@ -58,9 +58,9 @@ test(
     const verification = await page.request.get("/verification.json");
     expect(verification.status()).toBe(200);
     expect((await verification.json()).results.length).toBeGreaterThan(0);
-    await page.getByRole("button", { name: "Explore a recorded run" }).click();
+    await page.getByRole("link", { name: "Explore a recorded run" }).click();
     await expect(
-      page.getByRole("button", { name: "Run view", exact: true }),
+      page.getByRole("link", { name: "Run view", exact: true }),
     ).toHaveAttribute("aria-current", "page");
     expect(calls).toEqual([]);
     expect(errors).toEqual([]);
@@ -71,7 +71,7 @@ test("mobile and keyboard system inspector fit without overflow", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/#system");
   const node = page.getByRole("button", { name: /Human decision Reviewer/ });
   await node.focus();
   await page.keyboard.press("Enter");
@@ -82,7 +82,7 @@ test("mobile and keyboard system inspector fit without overflow", async ({
     ),
   ).toBe(true);
   await page
-    .getByRole("button", { name: "Reviewer brief", exact: true })
+    .getByRole("link", { name: "Reviewer brief", exact: true })
     .click();
   expect(
     await page.evaluate(

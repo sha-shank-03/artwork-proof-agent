@@ -1,0 +1,31 @@
+/* The system map and the reviewer brief. */
+.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 376px; gap: 16px; align-items: stretch; }
+.map-surface { padding: 36px; border-radius: var(--r-l); background: var(--sunk); }
+.map-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 52px 60px; }
+.map-slot { z-index: 1; }
+.slot-reviewer { grid-area: 1 / 1; } .slot-api { grid-area: 2 / 1; } .slot-agent { grid-area: 2 / 2; } .slot-llm { grid-area: 2 / 3; } .slot-db { grid-area: 3 / 1; } .slot-mcp, .slot-tools { grid-area: 3 / 2; } .slot-browser, .slot-decoder { grid-area: 3 / 3; }
+.system-node { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 5px; width: 100%; height: 100%; min-height: 132px; padding: 18px 20px; border: 0; border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow); font-weight: 400; text-align: left; overflow-wrap: anywhere; transition: transform 0.25s var(--out), background-color 0.2s; }
+.system-node.ai, .system-node.ai:hover:not(:disabled) { background: #2f27ce; color: #fff; } .system-node.human, .system-node.human:hover:not(:disabled) { background: #ffb71b; color: #050315; }
+.node-tag { display: flex; align-items: center; gap: 8px; font-size: 14px; } .system-node strong { margin-top: 4px; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; } .system-node small { font-size: 14px; line-height: 1.4; } .system-node:not(.ai, .human) :is(.node-tag, small) { color: var(--muted); }
+@media (hover: hover) { .system-node:hover:not(:disabled) { background: var(--surface); transform: translateY(-4px); } }
+.system-node[aria-pressed="true"] { outline: 3px solid var(--link); outline-offset: 4px; }
+.map-principle { grid-area: 1 / 2 / 2 / 4; align-self: center; } .map-principle strong { display: block; font-size: clamp(24px, 2.5vw, 38px); font-weight: 700; line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; } .map-principle span { display: block; margin-top: 10px; color: var(--muted); }
+.map-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; } .map-edges > path { fill: none; stroke: var(--edge); stroke-width: 2; } .map-edges > path.active { stroke: var(--link); stroke-width: 3; stroke-dasharray: 7 7; animation: flow 0.9s linear 6; }
+@keyframes flow { to { stroke-dashoffset: -28; } }
+.map-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; margin-top: 34px; font-size: 14px; } .map-foot p { max-width: 52ch; color: var(--muted); } .map-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; } .map-legend span { display: flex; align-items: center; gap: 8px; } .legend-dot { width: 16px; height: 16px; border-radius: 5px; background: var(--surface); box-shadow: 0 0 0 1px var(--edge); } .legend-dot.ai { background: #2f27ce; box-shadow: none; } .legend-dot.human { background: #ffb71b; box-shadow: none; }
+.node-inspector { padding: 30px; border-radius: var(--r-l); } .inspector-body { animation: arrive 0.35s var(--out); } .node-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--soft); color: var(--soft-ink); } .node-inspector h3 { margin: 18px 0 10px; font-size: 32px; font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; }
+.node-inspector dl { margin: 22px 0; } .node-inspector dt { margin-top: 16px; font-size: 14px; color: var(--muted); } .node-inspector dd { margin-top: 1px; overflow-wrap: anywhere; }
+
+.brief-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; } .brief-tile { padding: clamp(24px, 2.7vw, 40px); border-radius: var(--r-l); background: var(--sunk); } .brief-tile h2 { font-size: clamp(23px, 2vw, 30px); line-height: 1.12; letter-spacing: -0.035em; } .brief-tile p { max-width: 66ch; margin-top: 12px; } .brief-tile h3 { margin-top: 26px; }
+.brief-tile > ul { display: grid; gap: 10px; margin-top: 16px; padding-left: 20px; } .brief-tile ::marker { color: var(--link); }
+.evaluation { grid-column: span 7; background: #2f27ce; color: #fff; } .evaluation .score-count strong { color: #fff; } .evaluation .score-squares li { background: #fff; } .evaluation .score-squares .missed { background: #ff8a9d; } .evaluation > p { margin-top: 20px; color: #e9e8ff; } .evaluation .score > p { margin: 0; }
+.brief-links { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 24px; font-weight: 600; }
+.purpose { display: flex; flex-direction: column; grid-column: span 5; background: var(--soft); color: var(--soft-ink); } .brief-tile > .tries { flex: 1; grid-auto-rows: 1fr; gap: 8px; padding: 0; list-style: none; } .tries a { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 14px 18px; border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; transition: transform 0.2s var(--out); } .tries :is(strong, span) { display: block; } .tries span { font-size: 15px; color: var(--muted); } @media (hover: hover) { .tries a:hover { transform: translateX(5px); } }
+.shows { grid-column: span 4; } .boundaries { grid-column: span 4; } .documents { grid-column: span 4; background: var(--surface); box-shadow: 0 0 0 1px var(--line) inset; } .brief-tile.documents > ul { gap: 0; padding: 0; list-style: none; } .documents li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--link); text-decoration: none; } @media (hover: hover) { .documents li a:hover { text-decoration: underline; } }
+.sharing-note { margin-top: 20px; }
+
+@media (max-width: 1240px) { .map-layout { grid-template-columns: minmax(0, 1fr); } .map-grid { gap: 44px 40px; } .evaluation, .purpose { grid-column: 1 / -1; } .shows, .boundaries { grid-column: span 6; } .documents { grid-column: 1 / -1; } }
+@media (max-width: 860px) {
+  .map-surface { padding: 18px; border-radius: 26px; } .map-grid { display: flex; flex-direction: column; gap: 12px; } .map-edges { display: none; } .map-principle { order: -1; margin: 8px 4px 12px; } .system-node { min-height: 0; } .node-inspector { padding: 24px; scroll-margin-bottom: 96px; }
+  .shows, .boundaries { grid-column: 1 / -1; }
+}
