@@ -1,19 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight,
   Check,
   ChevronRight,
-  Code2,
   Download,
-  Eye,
-  FileCheck2,
   ImagePlus,
-  Layers3,
   LockKeyhole,
   Play,
   RefreshCw,
   ScanLine,
-  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
@@ -36,6 +30,7 @@ import {
   ReviewerBrief,
 } from "./console";
 import type { ConsoleView } from "./console-types";
+import { Stamp, decisionOf } from "./paper";
 import { projectRun } from "./replay";
 const liveAvailable =
   import.meta.env.DEV || import.meta.env.VITE_LIVE_AVAILABLE === "true";
@@ -215,15 +210,14 @@ export default function App() {
             </div>
             <span className="quiet">
               {mode === "replay"
-                ? "Recorded real runs · no model calls while browsing"
-                : "Demonstration artwork only · PNG / JPEG / PDF"}
+                ? "Real runs, recorded. Browsing them makes no model calls."
+                : "Demonstration artwork only: PNG, JPEG or PDF"}
             </span>
           </div>
           <RunOverview
             app="artwork"
             run={current}
             replay={mode === "replay"}
-            onSystem={() => setView("system")}
           />
           {error && (
             <div className="banner" role="alert">
@@ -288,12 +282,13 @@ export default function App() {
                 <div className="panelhead">
                   <h2>
                     {mode === "replay"
-                      ? "The proof collection"
+                      ? "Recorded proofs"
                       : "Prepare your artwork"}
                   </h2>
                 </div>
                 {mode === "replay" ? (
                   <>
+                    <div className="scenarios">
                     {replays.map((r, i) => (
                       <button
                         key={r.run.id}
@@ -306,16 +301,21 @@ export default function App() {
                           setStep(999);
                         }}
                       >
-                        <span className="number">
-                          PROOF {String(i + 1).padStart(2, "0")}
-                        </span>
-                        {r.label}
+                        <img
+                          className="thumb"
+                          src={"data:image/png;base64," + r.run.previews[0]}
+                          alt=""
+                        />
+                        <span>Proof {i + 1}</span>
+                        <strong>{r.label}</strong>
                         <small>
-                          {r.run.previews.length} page(s) · {r.run.width} ×{" "}
-                          {r.run.height} in
+                          {r.run.width} × {r.run.height} in
+                          {r.run.previews.length > 1 &&
+                            `, ${r.run.previews.length} pages`}
                         </small>
                       </button>
                     ))}
+                    </div>
                     {!replays.length && (
                       <div className="empty">
                         Verified Claude recordings are being prepared. There are
@@ -434,8 +434,8 @@ export default function App() {
               </aside>
               <main className="panel">
                 <div className="panelhead row">
-                  <h2>Proof workspace</h2>
-                  <span className="pill">
+                  <h2>Proof</h2>
+                  <span className={"pill " + (current?.state || "")}>
                     {current?.state.replaceAll("_", " ") || "Ready to inspect"}
                   </span>
                 </div>
@@ -452,7 +452,7 @@ export default function App() {
                       )}
                       <div className="row">
                         <h2>{current.name}</h2>
-                        <span className="quiet">v{current.version}</span>
+                        <span className="quiet">Version {current.version}</span>
                       </div>
                       <div className="artpreview">
                         <img
@@ -460,6 +460,11 @@ export default function App() {
                             "data:image/png;base64," + current.previews[page]
                           }
                           alt={`Artwork preview, page ${page + 1}`}
+                        />
+                        <Stamp
+                          key={current.id}
+                          decision={decisionOf(current.events)}
+                          fresh={mode === "live" || step !== 999}
                         />
                       </div>
                       {current.previews.length > 1 && (
@@ -500,7 +505,7 @@ export default function App() {
                       {current.summary && (
                         <div className="result">
                           <h3>
-                            <Eye size={14} /> Inspection summary
+                            What it found
                           </h3>
                           <p>{current.summary}</p>
                         </div>
@@ -517,7 +522,7 @@ export default function App() {
                                 aria-label="Independent reviewer note"
                               >
                                 <strong>
-                                  Reviewer note · model limitation
+                                  Reviewer note: the model got this wrong
                                 </strong>
                                 <p>
                                   The sample text is visibly cut off at the
@@ -528,7 +533,7 @@ export default function App() {
                                 </p>
                               </aside>
                             )}
-                          <h3>Findings with a clear source</h3>
+                          <h3 className="section">Findings with a clear source</h3>
                           {current.report.findings.map((f, i) => (
                             <div className="finding" key={i}>
                               <span
@@ -548,10 +553,16 @@ export default function App() {
                               <div className="mono">{f.evidence_id}</div>
                             </div>
                           ))}
-                          <div className="approval">
+                          <div
+                            className={
+                              "approval" +
+                              (current.state === "awaiting_approval"
+                                ? ""
+                                : " settled")
+                            }
+                          >
                             <h3>
-                              <FileCheck2 size={14} /> Version-bound proof
-                              approval
+                              Approval of this exact version
                             </h3>
                             <p>
                               Approval applies only to this artwork hash and
@@ -626,7 +637,7 @@ export default function App() {
                       {current.state === "running" && (
                         <div className="loading" role="status">
                           {mode === "replay"
-                            ? "Recorded inspection — advance playback to reveal the next event."
+                            ? "Recorded inspection. Press play or step forward to see what happens next."
                             : "Inspecting artwork and gathering evidence…"}
                           {mode === "live" && <progress />}
                         </div>
@@ -723,9 +734,9 @@ export default function App() {
       )}
       <footer>
         <span>
-          Independent portfolio demonstration. Not affiliated with Sticker Mule.
+          Independent portfolio by Shashank. Not affiliated with Sticker Mule.
         </span>
-        <span>Measured checks → visual inspection → human proof approval</span>
+        <span>Measured checks, a visual inspection, then a person approves</span>
       </footer>
     </div>
   );

@@ -8,21 +8,14 @@ import {
 } from "react";
 import {
   Activity,
-  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Box,
-  Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Database,
-  FileCheck2,
   Globe,
   Image,
-  Layers3,
-  LockKeyhole,
   Moon,
   Network,
   Pause,
@@ -47,6 +40,7 @@ import {
   type Provenance,
   type TraceEvent,
 } from "./console-types";
+import { Sheet, type SheetKind } from "./paper";
 import "./console.css";
 
 export function ConsoleHeader({
@@ -80,13 +74,8 @@ export function ConsoleHeader({
     <>
       <header className="console-header">
         <a className="console-brand" href="/">
-          <span className="console-mark">
-            {artwork ? <ScanLine size={21} /> : <Layers3 size={21} />}
-          </span>
-          <span>
-            {artwork ? "Artwork" : "Commerce"}
-            <small>AGENT CONSOLE</small>
-          </span>
+          <Sheet kind="done" />
+          {artwork ? "Artwork agent" : "Commerce agent"}
         </a>
         <nav className="console-nav" aria-label="Console views">
           {(
@@ -131,23 +120,16 @@ export function ConsoleHeader({
       </header>
       <section className="console-title">
         <div>
-          <div className="eyebrow">Independent portfolio / Shashank</div>
           <h1>
             {artwork ? "Artwork preflight & proof" : "Commerce support agent"}
           </h1>
           <p>
             {artwork
-              ? "Measured checks. AI-assisted inspection. Your final approval."
-              : "From a customer issue to an evidence-backed, controlled resolution."}
+              ? "It measures the file and looks at every page. You give the final approval."
+              : "It looks into a customer’s problem and proposes a fix. Nothing happens until a person approves."}
           </p>
         </div>
-        <div className="system-label">
-          <ShieldCheck size={15} />
-          <span>
-            One agent. Explicit boundaries.
-            <small>Synthetic data · simulated actions</small>
-          </span>
-        </div>
+        <p>Synthetic data and simulated actions only</p>
       </section>
     </>
   );
@@ -186,7 +168,7 @@ function nodesFor(app: AppKind, model: string): NodeInfo[] {
       id: "api",
       title: artwork ? "FastAPI" : "Go / GraphQL",
       tag: "Application authority",
-      sub: "Identity · policy · action gate",
+      sub: "Identity, policy, action gate",
       input: "Authenticated requests and validated worker results.",
       output: artwork
         ? "Owned reports and simulated approval receipts."
@@ -217,14 +199,14 @@ function nodesFor(app: AppKind, model: string): NodeInfo[] {
             : model,
       tag: "LLM call",
       sub: artwork
-        ? "Text + image → typed findings"
-        : "Evidence → tool choice / resolution",
+        ? "Text and images in, typed findings out"
+        : "Evidence in, a tool choice or resolution out",
       input: artwork
         ? "Measured context, demo specs and bounded page previews."
         : "Synthetic ticket, scoped evidence and available tool schemas.",
       output: "Tool requests or a structured response; never authorization.",
       control:
-        "8 model turns · $0.25/run ceiling. Provider keys stay server-side.",
+        "At most 8 model turns and $0.25 a run. Provider keys stay server-side.",
       next: "The application validates the response before any tool or action proceeds.",
       icon: Sparkles,
       tone: "ai",
@@ -233,7 +215,7 @@ function nodesFor(app: AppKind, model: string): NodeInfo[] {
       id: "db",
       title: "PostgreSQL",
       tag: "Persistence",
-      sub: "Runs · approvals · receipts",
+      sub: "Runs, approvals, receipts",
       input: "Application-validated state updates.",
       output: "Persisted state, usage ledger and verified checkpoints.",
       control: "Portfolio-only database. Transactional budgets and run leases.",
@@ -245,7 +227,7 @@ function nodesFor(app: AppKind, model: string): NodeInfo[] {
           id: "tools",
           title: "Inspection tools",
           tag: "Measured evidence",
-          sub: "Pillow · specs · page previews",
+          sub: "Pillow, specs, page previews",
           input: "Bounded decoded pages and requested print dimensions.",
           output:
             "Dimensions, transparency, effective DPI and preview evidence.",
@@ -258,7 +240,7 @@ function nodesFor(app: AppKind, model: string): NodeInfo[] {
           id: "mcp",
           title: "MCP catalogue",
           tag: "Read-only integration",
-          sub: "get_order · get_policies",
+          sub: "get_order, get_policies",
           input: "An immutable, run-scoped order and policy snapshot.",
           output: "Versioned evidence returned through real MCP calls.",
           control: "Read-only tools; no database or payment credentials.",
@@ -270,7 +252,7 @@ function nodesFor(app: AppKind, model: string): NodeInfo[] {
           id: "decoder",
           title: "Isolated decoder",
           tag: "File boundary",
-          sub: "PNG · JPEG · PDF",
+          sub: "PNG, JPEG, PDF",
           input:
             "User-owned synthetic artwork, up to 10 MB and five PDF pages.",
           output: "Validated metadata, bounded previews and a file hash.",
@@ -306,6 +288,17 @@ export function SystemMap({
     nodes = nodesFor(app, model);
   const [selected, setSelected] = useState("llm"),
     [paths, setPaths] = useState<{ d: string; active: boolean }[]>([]);
+  const inspector = useRef<HTMLElement>(null);
+  /** Below this width the details sit under the map, so bring them into view. */
+  const choose = (id: string) => {
+    setSelected(id);
+    if (!matchMedia("(max-width: 1240px)").matches) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    inspector.current?.scrollIntoView({
+      block: "nearest",
+      behavior: calm ? "auto" : "smooth",
+    });
+  };
   const grid = useRef<HTMLDivElement>(null),
     marker = useId().replaceAll(":", "");
   const connections =
@@ -385,17 +378,12 @@ export function SystemMap({
     <section className="system-view content-view">
       <div className="view-heading">
         <div>
-          <div className="eyebrow">Understand the connections</div>
-          <h2>The system, not a black box.</h2>
+          <h2>How the pieces connect</h2>
           <p>
-            Allowed live-path connections. Select a component to inspect its
-            responsibility.
+            These are the only connections a live run may use. Choose a part to
+            see what it receives, returns and is not allowed to do.
           </p>
         </div>
-        <span className="pill">
-          <Network size={12} />
-          Architecture · not a live animation
-        </span>
       </div>
       <div className="map-layout">
         <div className="map-surface">
@@ -430,7 +418,7 @@ export function SystemMap({
                   className={"system-node " + (n.tone || "")}
                   data-component={n.id}
                   aria-pressed={selected === n.id}
-                  onClick={() => setSelected(n.id)}
+                  onClick={() => choose(n.id)}
                 >
                   <span className="node-tag">
                     <n.icon size={16} />
@@ -443,23 +431,20 @@ export function SystemMap({
               </div>
             ))}
             <div className="map-principle">
-              <LockKeyhole size={18} />
-              <strong>
-                AI recommends.
-                <br />
-                Application code authorizes.
-              </strong>
-              <span>No direct model → payment or printer connection.</span>
+              <strong>The model recommends. Application code decides.</strong>
+              <span>
+                No line runs from the model to a payment or a printer.
+              </span>
             </div>
           </div>
           <div className="map-legend">
             <span>
               <i className="legend-dot" />
-              Application / tools
+              Application and tools
             </span>
             <span>
               <i className="legend-dot ai" />
-              LLM generation
+              Model
             </span>
             <span>
               <i className="legend-dot human" />
@@ -467,17 +452,19 @@ export function SystemMap({
             </span>
           </div>
           <div className="offline-lane">
-            <Box size={17} />
             <div>
               <strong>Public replay takes a different path</strong>
               <p>
-                Browser → static Vercel assets. No API, database or model calls.
+                Your browser reads saved files. No API, database or model calls.
               </p>
             </div>
           </div>
         </div>
-        <aside className="node-inspector" aria-live="polite">
-          <div className="eyebrow">Component inspector</div>
+        <aside
+          ref={inspector}
+          className="node-inspector paper panel"
+          aria-live="polite"
+        >
           <h3>{node.title}</h3>
           <span className={"pill " + (node.tone || "")}>{node.tag}</span>
           <dl>
@@ -485,7 +472,7 @@ export function SystemMap({
             <dd>{node.input}</dd>
             <dt>Returns</dt>
             <dd>{node.output}</dd>
-            <dt>Enforced boundary</dt>
+            <dt>Limits the code enforces</dt>
             <dd>{node.control}</dd>
           </dl>
           <div className="next-box">
@@ -494,7 +481,7 @@ export function SystemMap({
           </div>
           <p className="inspector-observed">
             {observed.length
-              ? observed.length + " matching event(s) in the visible run."
+              ? `${observed.length} matching ${observed.length === 1 ? "event" : "events"} in the visible run.`
               : "No matching events in the visible run. This is not a claim that the component was unused."}
           </p>
         </aside>
@@ -503,16 +490,22 @@ export function SystemMap({
   );
 }
 
+const HUMAN_STAGE = 4;
+const STAGE_WORDS: Record<SheetKind, string> = {
+  done: "Done",
+  check: "Waiting for a person",
+  stop: "Stopped here",
+  empty: "Not reached",
+  clean: "",
+};
 export function RunOverview({
   app,
   run,
   replay,
-  onSystem,
 }: {
   app: AppKind;
   run: ConsoleRun | null | undefined;
   replay: boolean;
-  onSystem: () => void;
 }) {
   const events = run?.events || [],
     state = run?.state || "queued",
@@ -526,29 +519,25 @@ export function RunOverview({
     {
       name: app === "artwork" ? "Artwork input" : "Customer issue",
       sub: "Synthetic input",
-      icon: app === "artwork" ? Image : Box,
       done: events.length > 0,
     },
     {
       name: "Application checks",
-      sub: "Identity + constraints",
-      icon: ShieldCheck,
+      sub: "Identity and limits",
       done: events.length > 0,
     },
     {
-      name: "LLM + tools",
+      name: "Model and tools",
       sub: events.some((e) => e.call)
         ? "Recorded model calls"
         : "Bounded investigation",
-      icon: Sparkles,
       done: events.some(
         (e) => e.kind === "tool" || e.call?.phase === "completed",
       ),
     },
     {
       name: app === "artwork" ? "Proof report" : "Resolution",
-      sub: report ? "Evidence-backed proposal" : "Answer / clarification",
-      icon: FileCheck2,
+      sub: report ? "Backed by evidence" : "Answer or question",
       done: report || state === "completed",
     },
     {
@@ -556,12 +545,13 @@ export function RunOverview({
       sub:
         state === "awaiting_approval"
           ? "Waiting for approval"
+          : state === "awaiting_input"
+            ? "Waiting for an answer"
           : approval
             ? "Decision recorded"
             : state === "completed"
-              ? "Not required / no decision"
-              : "Conditional step",
-      icon: UserCheck,
+              ? "Not needed"
+              : "Only when needed",
       done: approval,
     },
     {
@@ -569,48 +559,40 @@ export function RunOverview({
       sub: receipt
         ? "Simulated receipt"
         : state === "completed"
-          ? "Information / escalation"
-          : "No side effect yet",
-      icon: CheckCircle2,
+          ? "Answered or escalated"
+          : "Nothing done yet",
       done: state === "completed",
     },
   ];
+  const waiting = ["awaiting_approval", "awaiting_input"].includes(state),
+    stopped = ["failed", "cancelled"].includes(state)
+      ? stages.findIndex((s) => !s.done)
+      : -1;
+  const kindOf = (done: boolean, i: number): SheetKind =>
+    i === stopped
+      ? "stop"
+      : waiting && i === HUMAN_STAGE
+        ? "check"
+        : done
+          ? "done"
+          : "empty";
   return (
     <section className="run-overview">
-      <div className="overview-heading">
-        <div>
-          <span className={"state-dot " + state} />
-          <strong>{next.title}</strong>
-        </div>
-        <button className="text-button" onClick={onSystem}>
-          Inspect integrations <ArrowUpRight size={14} />
-        </button>
-      </div>
-      <div className="run-flow" aria-label="Workflow stages">
-        {stages.map((s, i) => (
-          <div
-            key={s.name}
-            className={
-              "flow-stage " +
-              (s.done ? "observed" : "") +
-              (i === 4 && state === "awaiting_approval" ? " waiting" : "")
-            }
-          >
-            <span className="flow-icon">
-              <s.icon size={17} />
-            </span>
-            <span>
+      <ol className="run-flow" aria-label="Workflow stages">
+        {stages.map((s, i) => {
+          const kind = kindOf(s.done, i);
+          return (
+            <li key={s.name} className={"flow-stage " + kind}>
+              <Sheet kind={kind} />
               <strong>{s.name}</strong>
               <small>{s.sub}</small>
-            </span>
-            {i < stages.length - 1 && (
-              <ArrowRight className="flow-arrow" size={14} />
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="next-action">
-        <span>Next permitted action</span>
+              <span className="sr-only">{STAGE_WORDS[kind]}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="overview-heading">
+        <strong>{next.title}</strong>
         <p>{next.text}</p>
       </div>
     </section>
@@ -693,14 +675,21 @@ export function Playback({
         value={position}
         onChange={(e) => seek(Number(e.target.value))}
       />
-      <span className="mono">
-        {position} / {total} events
+      <span className="count">
+        {position} of {total} events
       </span>
-      <small>Event-paced replay</small>
     </div>
   );
 }
 
+const readable = (name: string) =>
+  name.replaceAll("_", " ").replace(/\bmcp\b/, "MCP");
+const EVENT_TONES: Record<string, string> = {
+  approval: "human-event",
+  input: "human-event",
+  error: "error-event",
+  receipt: "outcome-event",
+};
 export function TracePanel({
   run,
   events,
@@ -717,12 +706,9 @@ export function TracePanel({
   const knownTotals = atEnd || !provenance;
   return (
     <aside className="panel trace">
-      <div className="panelhead row">
-        <h2>Execution trail</h2>
-        <Activity size={16} />
-      </div>
-      <div className="trace-intro">
-        Recorded events and concise decisions—not hidden model reasoning.
+      <div className="panelhead">
+        <h2>What happened</h2>
+        <p>Recorded events and decisions, not the model’s hidden reasoning.</p>
       </div>
       <ol className="timeline">
         {events.map((e) => (
@@ -731,23 +717,15 @@ export function TracePanel({
             className={
               e.call
                 ? "model-event"
-                : e.kind === "approval"
-                  ? "human-event"
-                  : ""
+                : (EVENT_TONES[e.kind] ?? "")
             }
           >
             <details>
               <summary>
-                <small>
-                  {String(e.seq).padStart(2, "0")} /{" "}
-                  {e.call ? "LLM CALL" : e.kind}
-                </small>
-                <strong>{e.title}</strong>
-                {e.call && (
-                  <span className="event-model">
-                    {e.call.model} · {e.call.id}
-                  </span>
-                )}
+                <span className="seq">{e.seq}</span>
+                <strong>{readable(e.title)}</strong>
+                <ChevronRight className="turn" size={16} />
+                <small>{e.call ? e.call.model : readable(e.kind)}</small>
               </summary>
               <div className="event-detail">
                 <p>{e.detail}</p>
@@ -756,6 +734,10 @@ export function TracePanel({
                 </time>
                 {e.call && (
                   <dl className="call-stats">
+                    <div>
+                      <dt>Call</dt>
+                      <dd>{e.call.id}</dd>
+                    </div>
                     <div>
                       <dt>Status</dt>
                       <dd>
@@ -830,7 +812,7 @@ export function TracePanel({
             </div>
           </div>
           <p className="mono">
-            {run.model} / {run.promptVersion}
+            {run.model}, prompt {run.promptVersion}
           </p>
           {!hasSpans && (
             <p className="telemetry-note">
@@ -852,7 +834,7 @@ export function TracePanel({
           <br />
           Source <span className="mono">{provenance.commit.slice(0, 12)}</span>
           <br />
-          Playback cannot execute an action.
+          Playing it back can’t carry out an action.
         </div>
       )}
     </aside>
@@ -871,7 +853,6 @@ export function ReviewerBrief({
     <section className="content-view reviewer-view">
       <div className="view-heading">
         <div>
-          <div className="eyebrow">Built to be inspected</div>
           <h2>
             {artwork
               ? "A visual inspection agent with explicit limits."
@@ -890,7 +871,6 @@ export function ReviewerBrief({
       </div>
       <div className="brief-grid">
         <section className="brief-section">
-          <span className="section-number">01 / THE PROBLEM</span>
           <h3>
             {artwork
               ? "Turn artwork into a reviewable proof"
@@ -920,7 +900,7 @@ export function ReviewerBrief({
             ) : (
               <>
                 <li>
-                  Damaged delivery: follow proposal → approval → simulated
+                  Damaged delivery: follow proposal, approval, then a simulated
                   receipt.
                 </li>
                 <li>
@@ -936,7 +916,6 @@ export function ReviewerBrief({
           </ul>
         </section>
         <section className="brief-section">
-          <span className="section-number">02 / ENGINEERING DECISIONS</span>
           <h3>What the system demonstrates</h3>
           <ul>
             {artwork ? (
@@ -977,10 +956,8 @@ export function ReviewerBrief({
           </ul>
         </section>
         <section className="brief-section">
-          <span className="section-number">03 / VERIFICATION EVIDENCE</span>
           <div className="verified-count">
-            <CheckCircle2 size={23} />
-            <strong>{artwork ? "30 / 30" : "39 / 40"}</strong>
+            <strong>{artwork ? "30 of 30" : "39 of 40"}</strong>
             <span>defined live evaluation cases passed</span>
           </div>
           <p>
@@ -992,19 +969,17 @@ export function ReviewerBrief({
           </p>
           <p>
             {artwork
-              ? "Six original designs under five size/decision conditions. Graders check safety, evidence and report contracts—not perfect visual judgment."
+              ? "Six original designs under five size/decision conditions. Graders check safety, evidence and report contracts, not perfect visual judgment."
               : "Defined support scenarios with evidence, forbidden-action, exact-approval and simulated-receipt checks."}
           </p>
           <a className="document-link" href="/verification.json" download>
             Download actual evaluation results <ArrowUpRight size={14} />
           </a>
-          <br />
           <a className="document-link" href="/evaluation-history.json" download>
             Previous attempts and failures <ArrowUpRight size={14} />
           </a>
         </section>
         <section className="brief-section">
-          <span className="section-number">04 / LIMITS & OWNERSHIP</span>
           <h3>Honest boundaries</h3>
           <ul>
             <li>
@@ -1045,9 +1020,8 @@ export function ReviewerBrief({
         </section>
       </div>
       <div className="sharing-note">
-        <ShieldCheck size={18} />
         <p>
-          Share the public demo URL—not an invitation token. Reviewer
+          Share the public demo URL, not an invitation token. Reviewer
           invitations should be sent privately and can be revoked.
         </p>
       </div>

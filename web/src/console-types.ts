@@ -126,5 +126,5 @@ export function nextAction(
     "State unavailable",
     "Refresh the authenticated workspace to verify the current state.",
   ];
-  return { title: prefix + " · " + title, text };
+  return { title: prefix + ": " + title.toLowerCase(), text };
 }

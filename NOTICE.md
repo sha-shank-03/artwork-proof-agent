@@ -6,4 +6,6 @@ Dependencies retain their own licences, including Anthropic Python SDK (MIT), Fa
 
 The six demonstration designs are original programmatically generated fixtures. They contain no logos, third-party artwork or personal information. The proof specifications are illustrative only, not Sticker Mule's production rules. This independent portfolio demonstration is unaffiliated with Sticker Mule.
 
+The console's typeface is [Archivo](https://github.com/Omnibus-Type/Archivo) (SIL Open Font License 1.1), copied unmodified from `@fontsource-variable/archivo` 6.0.0. Its licence is deployed with it as [OFL.txt](web/public/fonts/OFL.txt).
+
 See the [publication review and complete metadata inventory](docs/LICENSE_REVIEW.md) and [browser runtime licence texts](web/public/third-party-notices.txt).

@@ -56,7 +56,7 @@ test("genuine proof playback hides future findings and never calls an API", asyn
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
   expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF");
   expect(calls).toEqual([]);
-  await page.getByRole("button", { name: /PROOF 02 low resolution/ }).click();
+  await page.getByRole("button", { name: /Proof 2 low resolution/ }).click();
   await expect(page.getByLabel("Independent reviewer note")).toBeVisible();
   await page
     .getByRole("button", { name: "Rewind recording", exact: true })
