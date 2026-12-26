@@ -34,6 +34,6 @@ jobs:
         working-directory: web
       - run: npm audit --audit-level=high
         working-directory: web
-      - run: uv run pip-audit
+      - run: uv run pip-audit --ignore-vuln CVE-2026-137940  # ImageMath divide crash with no fix yet; this app never uses ImageMath
       - run: python tools/security_scan.py
       - run: docker build -t portfolio-artwork-ci .

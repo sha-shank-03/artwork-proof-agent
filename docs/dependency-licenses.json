@@ -1,5 +1,5 @@
 {
-  "recordedDate": "2026-09-13",
+  "recordedDate": "2026-12-26",
   "scope": "Installed locked Python environment (including test tools), complete npm lock metadata (including optional platforms), and resolved Go modules. Metadata inventory, not a legal opinion or binary redistribution licence.",
   "python": [
     {
@@ -56,10 +56,10 @@
     },
     {
       "name": "certifi",
-      "version": "2026.7.22",
+      "version": "2026.11.20",
       "license": "MPL-2.0",
       "noticeFiles": [
-        "certifi-2026.7.22.dist-info/licenses/LICENSE"
+        "certifi-2026.11.20.dist-info/licenses/LICENSE"
       ]
     },
     {
@@ -118,10 +118,10 @@
     },
     {
       "name": "filelock",
-      "version": "3.32.6",
+      "version": "4.7.0",
       "license": "MIT",
       "noticeFiles": [
-        "filelock-3.32.6.dist-info/licenses/LICENSE"
+        "filelock-4.7.0.dist-info/licenses/LICENSE"
       ]
     },
     {
@@ -232,10 +232,10 @@
     },
     {
       "name": "msgpack",
-      "version": "1.2.2",
+      "version": "1.2.4",
       "license": "Apache-2.0",
       "noticeFiles": [
-        "msgpack-1.2.2.dist-info/licenses/COPYING"
+        "msgpack-1.2.4.dist-info/licenses/COPYING"
       ]
     },
     {
@@ -258,10 +258,10 @@
     },
     {
       "name": "pillow",
-      "version": "12.3.0",
+      "version": "13.0.0",
       "license": "MIT-CMU",
       "noticeFiles": [
-        "pillow-12.3.0.dist-info/licenses/LICENSE"
+        "pillow-13.0.0.dist-info/licenses/LICENSE"
       ]
     },
     {
@@ -416,10 +416,10 @@
     },
     {
       "name": "pypdf",
-      "version": "6.18.1",
+      "version": "7.4.2",
       "license": "BSD-3-Clause",
       "noticeFiles": [
-        "pypdf-6.18.1.dist-info/licenses/LICENSE"
+        "pypdf-7.4.2.dist-info/licenses/LICENSE"
       ]
     },
     {
@@ -568,10 +568,10 @@
     },
     {
       "name": "urllib3",
-      "version": "2.7.0",
+      "version": "2.8.1",
       "license": "MIT",
       "noticeFiles": [
-        "urllib3-2.7.0.dist-info/licenses/LICENSE.txt"
+        "urllib3-2.8.1.dist-info/licenses/LICENSE.txt"
       ]
     },
     {
@@ -1244,7 +1244,7 @@
     },
     {
       "name": "brace-expansion",
-      "version": "2.1.4",
+      "version": "2.1.8",
       "license": "MIT",
       "development": true,
       "optional": false
@@ -1573,14 +1573,14 @@
     },
     {
       "name": "semver",
-      "version": "6.3.1",
+      "version": "6.3.2",
       "license": "ISC",
       "development": true,
       "optional": false
     },
     {
       "name": "source-map-js",
-      "version": "1.2.1",
+      "version": "1.3.0",
       "license": "BSD-3-Clause",
       "development": true,
       "optional": false
@@ -1629,7 +1629,7 @@
     },
     {
       "name": "vite",
-      "version": "7.3.6",
+      "version": "7.3.8",
       "license": "MIT",
       "development": true,
       "optional": false
@@ -1657,7 +1657,7 @@
     },
     {
       "name": "zod",
-      "version": "4.6.4",
+      "version": "4.6.7",
       "license": "MIT",
       "development": false,
       "optional": false

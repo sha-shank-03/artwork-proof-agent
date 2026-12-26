@@ -1,6 +1,6 @@
 # Publication licence and asset review
 
-Reviewed 13 September 2026 for source publication and the static portfolio demo. This is an engineering inventory, not a legal opinion or a grant of rights in the original project.
+Reviewed 13 September 2026 for source publication and the static portfolio demo. This is an engineering inventory, not a legal opinion or a grant of rights in the original project. The dependency inventory was refreshed on 26 December 2026 after security updates; no declared licence changed.
 
 - [Locked dependency inventory](dependency-licenses.json): 60 installed Python distributions and 154 npm lock entries, including development tools and optional platforms. Every Python/npm entry declares licence metadata.
 - Browser runtime dependency licence/copyright texts are retained in [third-party-notices.txt](../web/public/third-party-notices.txt), also deployed with the static frontend. No package source or licence was modified.
