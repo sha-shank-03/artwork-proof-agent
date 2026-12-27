@@ -11,7 +11,7 @@
 .photo { overflow: hidden; } .photo img { width: 100%; height: 100%; min-height: 420px; object-fit: cover; object-position: 78% 50%; clip-path: inset(0 0 100% 0); scale: 1.12; transition: clip-path 1.3s cubic-bezier(0.7, 0, 0.2, 1), scale 1.8s var(--out); } .photo.in img { clip-path: inset(0); scale: 1; }
 
 .proof-body { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 40px clamp(32px, 6vw, 110px); margin-top: clamp(32px, 4vw, 60px); padding-top: 40px; border-top: 1px solid var(--line); } .proof-body p { max-width: 32em; font-size: 19px; } .proof-body p + p { margin-top: 18px; color: var(--muted); } .proof-body .act { margin-top: 34px; }
-.score-count strong { display: block; font-size: clamp(84px, 11.5vw, 200px); font-weight: 400; line-height: 0.9; letter-spacing: -0.07em; } .score-count > span { display: block; margin-top: 14px; font-size: 19px; }
+.score-count strong { display: block; font-size: clamp(min(20vw, 84px), 11.5vw, 200px); font-weight: 400; line-height: 0.9; letter-spacing: -0.07em; } .score-count > span { display: block; margin-top: 14px; font-size: 19px; }
 .score-squares { display: flex; flex-wrap: wrap; gap: 8px 9px; margin-top: 30px; list-style: none; } .score-squares li { width: 3px; height: 34px; background: var(--done); transform-origin: bottom; animation: tick 0.5s var(--out) backwards; } .score-squares .missed { height: 18px; background: var(--stop); }
 @keyframes tick { from { transform: scaleY(0); } }
 

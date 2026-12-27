@@ -155,6 +155,50 @@ for (const width of [320, 390, 768, 1440])
     }
   });
 
+/** Letters come out a little wider on some computers, and a stand-in font shows first. */
+const SPARE_ROOM = 0.1;
+for (const width of [320, 390])
+  test(`the big score keeps room to spare on a ${width}px screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const view of ["home", "brief"]) {
+      await page.goto(`/#${view}`);
+      const score = page.locator(".score-count");
+      await expect(score.locator(".roll")).toBeAttached();
+      const spare = await score.evaluate(async (node) => {
+        await document.fonts.ready;
+        const box = node.parentElement!.getBoundingClientRect();
+        const number = node.querySelector(".roll")!.getBoundingClientRect();
+        return (box.right - number.right) / box.width;
+      });
+      expect(spare, view).toBeGreaterThanOrEqual(SPARE_ROOM);
+    }
+  });
+
+test("when the 3D scene cannot load, the pictures never stick out sideways", async ({
+  page,
+}) => {
+  await allowSoftware3d(page);
+  await page.route("**/fonts/**", (route) => route.abort());
+  await page.addInitScript(() => {
+    const look = () => {
+      const root = document.documentElement;
+      const over = root ? root.scrollWidth - innerWidth : 0;
+      if (over > Number(sessionStorage.getItem("over")))
+        sessionStorage.setItem("over", String(over));
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator(".story.flat")).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(1000);
+  const over = await page.evaluate(() => sessionStorage.getItem("over"));
+  expect(Number(over)).toBe(0);
+});
+
 test("on a phone the menu sits at the bottom of the screen, clear of the header", async ({
   page,
 }) => {
